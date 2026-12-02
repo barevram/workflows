@@ -1,0 +1,287 @@
+{
+  "last_node_id": 24,
+  "last_link_id": 16,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "UNETLoader",
+      "pos": [60, 120],
+      "size": [370, 82],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "outputs": [{ "name": "MODEL", "type": "MODEL", "links": [1], "slot_index": 0 }],
+      "title": "1. MiniMax-H3-Image DiT (INT8 ConvRot · 19.5 GB)",
+      "properties": { "Node name for S&R": "UNETLoader" },
+      "widgets_values": ["minimax_h3_image_pruned_int8_convrot.safetensors", "default"]
+    },
+    {
+      "id": 2,
+      "type": "CLIPLoader",
+      "pos": [60, 240],
+      "size": [370, 106],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "outputs": [{ "name": "CLIP", "type": "CLIP", "links": [2], "slot_index": 0 }],
+      "title": "2. Qwen3-VL 32B Vision-Text Encoder (NVFP4/AWQ · 14.6 GB)",
+      "properties": { "Node name for S&R": "CLIPLoader" },
+      "widgets_values": ["qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors", "minimax", "default"]
+    },
+    {
+      "id": 3,
+      "type": "VAELoader",
+      "pos": [60, 385],
+      "size": [370, 58],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "outputs": [{ "name": "VAE", "type": "VAE", "links": [3, 12], "slot_index": 0 }],
+      "title": "3. MiniMax-H3-Image VAE (FP16 · 1.1 GB)",
+      "properties": { "Node name for S&R": "VAELoader" },
+      "widgets_values": ["minimax_h3_image_vae_fp16.safetensors"]
+    },
+    {
+      "id": 21,
+      "type": "LoadImage",
+      "pos": [490, 110],
+      "size": [270, 290],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "outputs": [
+        { "name": "IMAGE", "type": "IMAGE", "links": [13], "slot_index": 0 },
+        { "name": "MASK", "type": "MASK", "links": null }
+      ],
+      "title": "<Picture 1> Location / Base Set",
+      "properties": { "Node name for S&R": "LoadImage" },
+      "widgets_values": ["ep003_v2_station_p1b.png", "image"]
+    },
+    {
+      "id": 22,
+      "type": "LoadImage",
+      "pos": [780, 110],
+      "size": [270, 290],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "outputs": [
+        { "name": "IMAGE", "type": "IMAGE", "links": [14], "slot_index": 0 },
+        { "name": "MASK", "type": "MASK", "links": null }
+      ],
+      "title": "<Picture 2> Character A (Ctrl+B Toggle)",
+      "properties": { "Node name for S&R": "LoadImage" },
+      "widgets_values": ["ep003_v2_woman_p0a.png", "image"]
+    },
+    {
+      "id": 23,
+      "type": "LoadImage",
+      "pos": [490, 430],
+      "size": [270, 290],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "outputs": [
+        { "name": "IMAGE", "type": "IMAGE", "links": [15], "slot_index": 0 },
+        { "name": "MASK", "type": "MASK", "links": null }
+      ],
+      "title": "<Picture 3> Character B / Prop (Ctrl+B)",
+      "properties": { "Node name for S&R": "LoadImage" },
+      "widgets_values": ["ep003_v2_man_p0b.png", "image"]
+    },
+    {
+      "id": 24,
+      "type": "LoadImage",
+      "pos": [780, 430],
+      "size": [270, 290],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "outputs": [
+        { "name": "IMAGE", "type": "IMAGE", "links": [16], "slot_index": 0 },
+        { "name": "MASK", "type": "MASK", "links": null }
+      ],
+      "title": "<Picture 4> Wardrobe / Product (Ctrl+B)",
+      "properties": { "Node name for S&R": "LoadImage" },
+      "widgets_values": ["ep003_v2_jacket_p2.png", "image"]
+    },
+    {
+      "id": 4,
+      "type": "MiniMaxH3ImageConditioning",
+      "pos": [1100, 110],
+      "size": [450, 360],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [
+        { "name": "clip", "type": "CLIP", "link": 2 },
+        { "name": "vae", "type": "VAE", "link": 3 },
+        { "name": "images.image_1", "type": "IMAGE", "link": 13 },
+        { "name": "images.image_2", "type": "IMAGE", "link": 14 },
+        { "name": "images.image_3", "type": "IMAGE", "link": 15 },
+        { "name": "images.image_4", "type": "IMAGE", "link": 16 }
+      ],
+      "outputs": [
+        { "name": "positive", "type": "CONDITIONING", "links": [4], "slot_index": 0 },
+        { "name": "LATENT", "type": "LATENT", "links": [9], "slot_index": 1 }
+      ],
+      "title": "BareVRAM 4-Ref Conditioning (2560x1440 · Unplug VAE = 2.1x Draft)",
+      "properties": { "Node name for S&R": "MiniMaxH3ImageConditioning" },
+      "widgets_values": [
+        "Candid 35mm European arthouse cinema still on the exact historic damp stone railway platform from <Picture 1>. The woman from <Picture 2> wearing the exact burnt-orange four-pocket waxed jacket from <Picture 4> stands conversing with the man from <Picture 3> in a dark charcoal wool coat while morning commuters walk past in soft motion blur. Soft overcast northern daylight, 50mm lens, zero signs, zero text.",
+        2560,
+        1440
+      ]
+    },
+    {
+      "id": 5,
+      "type": "BasicGuider",
+      "pos": [1610, 110],
+      "size": [250, 46],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "inputs": [
+        { "name": "model", "type": "MODEL", "link": 1 },
+        { "name": "conditioning", "type": "CONDITIONING", "link": 4 }
+      ],
+      "outputs": [{ "name": "GUIDER", "type": "GUIDER", "links": [6], "slot_index": 0 }],
+      "title": "CFG 1.0 Native Guider",
+      "properties": { "Node name for S&R": "BasicGuider" }
+    },
+    {
+      "id": 6,
+      "type": "RandomNoise",
+      "pos": [1610, 190],
+      "size": [250, 82],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "outputs": [{ "name": "NOISE", "type": "NOISE", "links": [5], "slot_index": 0 }],
+      "title": "Seed Control",
+      "properties": { "Node name for S&R": "RandomNoise" },
+      "widgets_values": [9801, "fixed"]
+    },
+    {
+      "id": 7,
+      "type": "KSamplerSelect",
+      "pos": [1610, 305],
+      "size": [250, 58],
+      "flags": {},
+      "order": 10,
+      "mode": 0,
+      "outputs": [{ "name": "SAMPLER", "type": "SAMPLER", "links": [7], "slot_index": 0 }],
+      "title": "Euler ONLY (res_multistep burns!)",
+      "properties": { "Node name for S&R": "KSamplerSelect" },
+      "widgets_values": ["euler"]
+    },
+    {
+      "id": 8,
+      "type": "ManualSigmas",
+      "pos": [1610, 395],
+      "size": [350, 62],
+      "flags": {},
+      "order": 11,
+      "mode": 0,
+      "outputs": [{ "name": "SIGMAS", "type": "SIGMAS", "links": [8], "slot_index": 0 }],
+      "title": "Baked PDD 6-Step Sigmas (CRITICAL!)",
+      "properties": { "Node name for S&R": "ManualSigmas" },
+      "widgets_values": ["1.0, 0.9675237, 0.8875485, 0.75, 0.5327739, 0.2320089, 0.0"]
+    },
+    {
+      "id": 9,
+      "type": "SamplerCustomAdvanced",
+      "pos": [2010, 110],
+      "size": [270, 124],
+      "flags": {},
+      "order": 12,
+      "mode": 0,
+      "inputs": [
+        { "name": "noise", "type": "NOISE", "link": 5 },
+        { "name": "guider", "type": "GUIDER", "link": 6 },
+        { "name": "sampler", "type": "SAMPLER", "link": 7 },
+        { "name": "sigmas", "type": "SIGMAS", "link": 8 },
+        { "name": "latent_image", "type": "LATENT", "link": 9 }
+      ],
+      "outputs": [
+        { "name": "output", "type": "LATENT", "links": [10], "slot_index": 0 },
+        { "name": "denoised_output", "type": "LATENT", "links": null }
+      ],
+      "title": "6-Step PDD Sampler",
+      "properties": { "Node name for S&R": "SamplerCustomAdvanced" }
+    },
+    {
+      "id": 10,
+      "type": "VAEDecodeTiled",
+      "pos": [2010, 280],
+      "size": [270, 150],
+      "flags": {},
+      "order": 13,
+      "mode": 0,
+      "inputs": [
+        { "name": "samples", "type": "LATENT", "link": 10 },
+        { "name": "vae", "type": "VAE", "link": 12 }
+      ],
+      "outputs": [{ "name": "IMAGE", "type": "IMAGE", "links": [11], "slot_index": 0 }],
+      "title": "8 GB Safe Tiled VAE (4 MP -> 16.8 MP)",
+      "properties": { "Node name for S&R": "VAEDecodeTiled" },
+      "widgets_values": [512, 64, 64, 8]
+    },
+    {
+      "id": 11,
+      "type": "SaveImage",
+      "pos": [2330, 110],
+      "size": [440, 440],
+      "flags": {},
+      "order": 14,
+      "mode": 0,
+      "inputs": [{ "name": "images", "type": "IMAGE", "link": 11 }],
+      "title": "BareVRAM Studio Output",
+      "properties": { "Node name for S&R": "SaveImage" },
+      "widgets_values": ["BareVRAM_H3_Studio"]
+    },
+    {
+      "id": 20,
+      "type": "Note",
+      "pos": [60, 480],
+      "size": [370, 265],
+      "flags": {},
+      "order": 15,
+      "mode": 0,
+      "title": "BareVRAM 8 GB Studio Rules (Tested RTX 3070 8GB)",
+      "properties": { "text": "" },
+      "widgets_values": [
+        "HARDWARE: RTX 3070 Laptop (8 GB VRAM) + 32 GB RAM\nFLAGS: --lowvram --reserve-vram 1.0\n\n5 TESTED METHODOLOGY RULES:\n1. ALWAYS use ManualSigmas PDD 6-step schedule (KSampler simple breaks quality).\n2. ALWAYS use 'euler' (res_multistep over-sharpens/burns on 6-step PDD).\n3. FAST DRAFT HACK: Unplug VAE from Conditioning = 2.1x faster (1m 41s vs 3m 34s on 4-Ref)! Re-plug VAE for final 1:1 face/fabric lock.\n4. CLEAN REFS ONLY: Zero vintage filters, grain, or text in reference images.\n5. MEMORY: Peak Commit hits 38-40 GB -> keep Windows System-Managed Page File on internal NVMe (40+ GB free). VAEDecodeTiled(512) unlocks up to 4096x4096 (16.8 MP) with ZERO OOM!"
+      ],
+      "color": "#FF4F00",
+      "bgcolor": "#14161A"
+    }
+  ],
+  "links": [
+    [1, 1, 0, 5, 0, "MODEL"],
+    [2, 2, 0, 4, 0, "CLIP"],
+    [3, 3, 0, 4, 1, "VAE"],
+    [4, 4, 0, 5, 1, "CONDITIONING"],
+    [5, 6, 0, 9, 0, "NOISE"],
+    [6, 5, 0, 9, 1, "GUIDER"],
+    [7, 7, 0, 9, 2, "SAMPLER"],
+    [8, 8, 0, 9, 3, "SIGMAS"],
+    [9, 4, 1, 9, 4, "LATENT"],
+    [10, 9, 0, 10, 0, "LATENT"],
+    [11, 10, 0, 11, 0, "IMAGE"],
+    [12, 3, 0, 10, 1, "VAE"],
+    [13, 21, 0, 4, 2, "IMAGE"],
+    [14, 22, 0, 4, 3, "IMAGE"],
+    [15, 23, 0, 4, 4, "IMAGE"],
+    [16, 24, 0, 4, 5, "IMAGE"]
+  ],
+  "groups": [
+    { "title": "1. MODEL LOADERS (~35.2 GB WEIGHTS)", "bounding": [40, 45, 410, 720], "color": "#2A2E35" },
+    { "title": "2. 4-SLOT MULTI-REFERENCE PANEL (<Picture 1-4>)", "bounding": [470, 45, 1100, 700], "color": "#FF4F00" },
+    { "title": "3. PDD 6-STEP SAMPLER (EULER + MANUAL SIGMAS)", "bounding": [1590, 45, 710, 440], "color": "#2B5B6C" },
+    { "title": "4. 8 GB TILED DECODE & OUTPUT", "bounding": [2310, 45, 480, 530], "color": "#333A42" }
+  ],
+  "config": {},
+  "extra": {},
+  "version": 0.4
+}

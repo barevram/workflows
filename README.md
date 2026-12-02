@@ -1,45 +1,36 @@
-# EP001 — LTX-2.5 22B vs MiniMax H3 on 8 GB VRAM (15 Standardized Runs)
+# BareVRAM — Free 8 GB VRAM ComfyUI Workflows & Telemetry
 
-## Included ComfyUI Workflows (`.json`)
+Independent local AI video hardware benchmarks on consumer GPUs (**RTX 3070 Laptop · 8 GB VRAM · 32 GB System RAM · $0 Cloud**).
 
-| File | Model | Mode | Best Use on 8 GB VRAM |
-|---|---|---|---|
-| `LTX25_22B_8GB_480p_to_2x_Latent_Upscale.json` | **LTX-2.5 22B** (`INT8_ConvRot`) | T2V + 2× Latent Spatial Upscaler (`1664×960`) | **Winning 8 GB Recipe (`1m 49s`)** |
-| `LTX25_22B_8GB_T2V_Base.json` | **LTX-2.5 22B** (`INT8_ConvRot`) | T2V (`480p` / `720p` / `10s`) | Daily Driver (`42s` @ 480p, `1m 37s` @ 720p) |
-| `LTX25_22B_8GB_I2V_Portrait.json` | **LTX-2.5 22B** (`INT8_ConvRot`) | I2V (`832×480`) | Fast identity lock (`46s`, `75°C`) |
-| `MiniMax_H3_8GB_T2V_LowVRAM.json` | **MiniMax H3** (`INT8 + Turbo V4`) | T2V (`480p` / `720p`) | Overnight Batch macro physics & depth |
-| `MiniMax_H3_8GB_I2V_LowVRAM.json` | **MiniMax H3** (`INT8 + Turbo V4`) | I2V (`832×480`) | Requires structured audio prompt below |
+- **YouTube Channel:** [youtube.com/@barevram](https://www.youtube.com/@barevram)
+- **Zero Paywall:** Every tested `.json` workflow and full telemetry table is linked here free.
 
 ---
 
-## Full 15-Run Measured Telemetry (RTX 3070 Laptop · 8 GB VRAM · 32 GB RAM)
+## Episodes
 
-All runs measured at **24 FPS · 8 distilled steps · Native Audio ON** (Warm Render with `seed+1` after `POST /free` + `≤ 60°C` cooldown).
+### [EP003 — A 35 GB AI Image Model on an 8 GB Laptop (MiniMax-H3-Image Studio)](./EP003_MiniMax_H3_Studio/)
+- **Key Discovery:** Running **`MiniMax-H3-Image`** (`35.2 GB` total weights) locally on **8 GB VRAM** with **zero LoRAs**, **zero FaceSwap**, and **zero ControlNet** — up to native **`16.8 MP` (`4096×4096`)** in `2m 22s` (1-Ref) / `3m 34s` (2-Ref Watch Print) at `7.56 GB` peak VRAM (**0 OOM**).
+- **One-Cable Speed Hack:** Unplugging the `VAE` wire on `MiniMaxH3ImageConditioning` cuts 4-Reference render time by **`53%`** (`3m 34s → 1m 41s`, **`2.1×` faster**) for fast drafting; plug it back in for final 1:1 hero lock.
+- **5 Studio Rules:** `ManualSigmas (pdd_sigmas)`, `euler` only (never `res_multistep`), `VAE` wire toggle, clean modern digital references, and `VAEDecodeTiled (512)` + System-Managed NVMe Page File (`40.4 GB` Commit Charge).
 
-| Test | Resolution / Length | LTX-2.5 Warm | MiniMax H3 Warm | Speed Ratio | Peak Commit | Notes |
-|---|---|---:|---:|---:|---:|---|
-| **CTRL-01 Rain** | `832×480` · 5s | **42s** (75°C) | 2m 11s (81°C) | **LTX 3.1×** | 42.8 GB | Ground puddles look synthetic on both |
-| **CTRL-01 Rain** | `1280×704` · 5s | **1m 37s** (77°C) | 5m 22s (84°C) | **LTX 3.3×** | 43.8 GB | H3 runner faces away + piano hallucination |
-| **CTRL-01 Upscale** | `480p → 1664×960` · 5s | **1m 49s** (77°C) | — | **2.7× vs 1080p** | 43.6 GB | **Best 8 GB Recipe** (no letterbox, clean rain) |
-| **CTRL-02 Portrait I2V** | `832×480` · 5s | **46s** (75°C) | 2m 17s (82°C*) | **LTX 3.0×** | 43.1 GB | *H3 thermal throttled + hallucinated male voice |
-| **WILD-01 Coffee** | `1280×704` · 5s | **1m 36s** (76°C) | 5m 21s (84°C) | **LTX 3.3×** | 43.9 GB | **H3 wins** liquid physics & pouring foley |
-| **WILD-02 Night Alley** | `1280×704` · 5s | **1m 37s** (76°C) | 5m 19s (84°C) | **LTX 3.3×** | 43.7 GB | **H3 wins** depth; LTX cleaner rain audio |
-| **CEILING 1 (10s)** | `1280×704` · 10s (241f) | **4m 00s** (77°C) | 13m 08s (85°C) | **LTX 3.3×** | 44.3 GB | LTX treadmill gait; H3 covers real distance |
-| **CEILING 2 (1080p)** | `1920×1088` · 5s | **4m 57s** (78°C) | **71m 15s** (84°C) | **LTX 14.4×** | **44.6 GB** | **H3 NO-GO ON 8 GB** (PageFile thrashing) |
+### [EP002 — Your GPU Isn't the Problem. Your RAM Is. (The RAM Wall)](./EP002_The_RAM_Wall/)
+- **Key Discovery:** `MiniMax H3` throws a **fake CUDA Out of Memory** error at only `7.01 / 8.00 GB` VRAM when Windows Commit Charge hits `31.76 / 31.81 GB` (Page File OFF).
+- **The 16 GB Laptop Trap:** On `16 GB` RAM + Auto Page File, `LTX-2.5 22B` does not crash — it streams **`223.2 GB` of NVMe SSD reads** (`0.62 GB` written, `0.3%` of disk I/O) to render one 5-second 480p clip (`+55%` slower: `45.2s → 70.0s`).
+- **22 Local Benchmarks:** 16 RAM-matrix tests (`R1`–`R4`) + 6 multi-scene verification runs (`SIMPLE-01` & `DAYLIGHT-01`) across `Wan 2.2 TI2V-5B (Q4_K_M)`, `LTX-2.5 22B`, and `MiniMax H3`.
+
+### [EP001 — LTX-2.5 22B vs MiniMax H3 on 8 GB VRAM](./EP001_LTX25_vs_MiniMax_H3/)
+- **Winning 8 GB Recipe:** `LTX-2.5 22B` (`INT8_ConvRot`) **480p → 2× Latent Spatial Upscaler (`1664×960`)** in **`1m 49s`** (`2.7×` faster than direct 1080p, zero letterbox bars, cleaner rain audio).
+- **Hidden Bottleneck:** All 15 runs peaked between **`41.7 GB` and `44.6 GB` Windows Commit Charge** — `32 GB` physical RAM requires a System-Managed **NVMe Page File** or both models crash.
+- **Audio Hallucination Fix:** MiniMax H3 requires its structured audio prompt schema (`dialogue: N/A | non_diegetic_music: N/A`) to prevent unprompted speech/piano tracks.
 
 ---
 
-## MiniMax H3 Structured Audio Prompt Fix (Stops Speech/Piano Hallucinations)
+## Required Launch Flags (8 GB VRAM + 32 GB RAM)
 
-When running MiniMax H3, avoid plain English prompts if you want clean natural foley without invented dialogue or background music:
-
-```text
-visual: Macro close-up of hands pouring steaming dark coffee from a glass carafe into a ceramic cup, condensation droplets, realistic liquid stream.
-diegetic_sfx: steady hot liquid pouring into ceramic mug, subtle acoustic pitch rising as cup fills.
-dialogue: N/A
-non_diegetic_music: N/A
+```bash
+python main.py --lowvram --reserve-vram 1.0 --use-sage-attention
 ```
 
-## License Notes
-- **LTX-2.5 22B:** Lightricks Community License (free for commercial use under $10M annual revenue).
-- **MiniMax H3:** Carries regional self-hosting restrictions in the US, EU, UK, and South Korea — benchmarked here strictly for independent technical review.
+- **Windows Virtual Memory (Page File):** Set to *System Managed* on an internal PCIe NVMe SSD with at least **40+ GB free space** (keeps SLC read cache active and total Windows Commit Limit ≥ `55 GB`).
+- **Benchmark Protocol:** `POST /free` → GPU cooldown to `≤ 60°C` → Cold Load pass → Warm Render pass (`seed + 1` to prevent node cache hits).
